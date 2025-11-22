@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Библиотека</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</head>
+<div class="mt-10 flex justify-center">
+
+    {% if books.has_previous %}
+    <a href="?page={{ books.previous_page_number }}"
+       class="px-4 py-2 bg-gray-300 dark:bg-gray-700 rounded mx-1">
+       ←
+    </a>
+    {% endif %}
+
+    <span class="px-4 py-2 bg-blue-600 text-white rounded mx-1">
+        {{ books.number }} / {{ books.paginator.num_pages }}
+    </span>
+
+    {% if books.has_next %}
+    <a href="?page={{ books.next_page_number }}"
+       class="px-4 py-2 bg-gray-300 dark:bg-gray-700 rounded mx-1">
+       →
+    </a>
+    {% endif %}
+
+</div>
+
+<body class="bg-gray-100 dark:bg-gray-900 dark:text-gray-200 min-h-screen">
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- Заголовок -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-4xl font-bold">📚 Наши книги</h1>
+
+            <button
+                onclick="document.documentElement.classList.toggle('dark');"
+                class="px-4 py-2 rounded-lg bg-gray-800 text-white dark:bg-gray-700 hover:bg-gray-600">
+                🌙 Тёмная тема
+            </button>
+        </div>
+
+        <!-- Поиск + фильтры -->
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+
+            <!-- Поиск -->
+            <input
+                type="text"
+                name="q"
+                placeholder="🔍 Поиск книги..."
+                value="{{ request.GET.q }}"
+                class="px-4 py-2 rounded-lg border dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200"
+            >
+
+            <!-- Автор -->
+            <select name="author"
+                class="px-4 py-2 rounded-lg border dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                <option value="">Все авторы</option>
+                {% for a in authors %}
+                <option value="{{ a.id }}" {% if request.GET.author == a.id|stringformat:"s" %}selected{% endif %}>
+                    {{ a.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <!-- Жанр -->
+            <select name="genre"
+                class="px-4 py-2 rounded-lg border dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                <option value="">Все жанры</option>
+                {% for g in genres %}
+                <option value="{{ g.id }}" {% if request.GET.genre == g.id|stringformat:"s" %}selected{% endif %}>
+                    {{ g.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+        </form>
+
+        <!-- Карточки -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+            {% for book in books %}
+            <div class="card bg-white dark:bg-gray-800 dark:text-gray-200 rounded-xl shadow hover:shadow-xl transition p-4">
+
+                {% if book.cover %}
+                <img src="{{ book.cover.url }}"
+                     class="rounded-lg h-56 w-full object-cover mb-4">
+                {% else %}
+                <div class="h-56 bg-gray-200 dark:bg-gray-700 rounded-lg mb-4 flex items-center justify-center text-gray-500">
+                    Нет обложки
+                </div>
+                {% endif %}
+
+                <h2 class="text-lg font-semibold mb-2">{{ book.title }}</h2>
+
+                {% if book.author %}
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    ✍️ Автор: {{ book.author.name }}
+                </p>
+                {% endif %}
+
+                {% if book.genre %}
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    🎭 Жанр: {{ book.genre.name }}
+                </p>
+                {% endif %}
+
+            </div>
+            {% empty %}
+            <p class="col-span-4 text-center text-gray-600 dark:text-gray-400 text-xl">
+                Ничего не найдено…
+            </p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+{% include "library/navbar.html" %}

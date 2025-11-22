@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ book.title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 dark:text-gray-200 min-h-screen">
+
+    {% include "library/navbar.html" %}
+
+    <div class="max-w-4xl mx-auto px-4 py-10">
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+
+            <div class="flex flex-col md:flex-row gap-6">
+
+                {% if book.cover %}
+                <img src="{{ book.cover.url }}" class="rounded-lg w-64 h-96 object-cover">
+                {% else %}
+                <div class="w-64 h-96 bg-gray-300 dark:bg-gray-700 flex items-center justify-center rounded-lg">
+                    Нет обложки
+                </div>
+                {% endif %}
+
+                <div>
+                    <h1 class="text-4xl font-bold mb-4">{{ book.title }}</h1>
+
+                    <p class="text-lg text-gray-600 dark:text-gray-300 mb-3">
+                        ✍️ Автор: {{ book.author.name }}
+                    </p>
+
+                    <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                        🎭 Жанр: {{ book.genre.name }}
+                    </p>
+
+                    <p class="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">
+                        {{ book.description }}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'home' %}"
+            class="inline-block mt-6 text-blue-600 dark:text-blue-400 hover:underline">
+            ← Назад к списку книг
+        </a>
+
+    </div>
+
+</body>
+</html>
